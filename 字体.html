@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级文字风格设计智能体提示生成器 - 古月AI智能体</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#1f1c2c,#928dab,#1f1c2c);
+  background-size:400% 400%;
+  animation:bgmove 20s infinite;
+  color:white;
+  padding:50px;
+}
+@keyframes bgmove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.container{max-width:1200px;margin:auto;}
+.title{
+  font-size:36px;text-align:center;margin-bottom:40px;
+  background:linear-gradient(90deg,#ffffff,#f9c846,#ffffff);
+  -webkit-background-clip:text;color:transparent;font-weight:700;
+}
+.card{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(16px);
+  padding:30px;border-radius:16px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.4);margin-bottom:40px;
+}
+input{
+  width:100%;padding:14px;margin-top:10px;margin-bottom:20px;
+  border-radius:10px;border:1px solid rgba(255,255,255,0.2);
+  background:rgba(0,0,0,0.3);color:white;font-size:15px;
+}
+button{
+  width:100%;padding:14px;border:none;border-radius:10px;
+  font-weight:700;font-size:16px;cursor:pointer;
+  background:linear-gradient(135deg,#f9c846,#f5a623);color:#111;
+  transition:0.3s;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 0 15px #f9c846;}
+.results{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
+  gap:20px;
+}
+.promptCard{
+  background:rgba(255,255,255,0.08);padding:20px;border-radius:14px;
+  border-left:4px solid #f9c846;
+  box-shadow:0 6px 20px rgba(0,0,0,0.4);
+  transition:0.3s;
+}
+.promptCard:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.5);
+}
+.promptTitle{
+  font-size:18px;margin-bottom:10px;color:#f9c846;
+}
+.promptText{
+  white-space:pre-wrap;font-size:14px;line-height:1.6;
+}
+.copyBtn{
+  margin-top:12px;padding:8px 16px;border:none;border-radius:8px;
+  background:linear-gradient(135deg,#f9c846,#f5a623);
+  cursor:pointer;font-weight:600;transition:0.3s;
+}
+.copyBtn.copied{
+  background:#444;color:white;
+}
+.toast{
+  position:fixed;bottom:30px;right:30px;
+  background:rgba(0,0,0,0.7);color:#fff;
+  padding:12px 20px;border-radius:10px;
+  font-size:14px;opacity:0;pointer-events:none;
+  transition:0.4s;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="title">高级文字风格设计智能体提示生成器 - 古月AI智能体</div>
+  <div class="card">
+    <label>请输入文字内容</label>
+    <input id="inputText" placeholder="例如：半城烟沙">
+    <button onclick="generate()">生成20组文字风格提示词</button>
+  </div>
+  <div id="results" class="results"></div>
+</div>
+<div id="toast" class="toast">提示词已复制</div>
+
+<script>
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+// 风格集合
+let styles=[
+"光韵夜影","工业质朴","童趣涂绘","甜心风潮","动漫爆炸",
+"科技方块","清逸笔迹","文艺钢笔","金属科幻","虚拟空间",
+"复刻年代","狂放书艺","西方古典","动感秀逸","解构粗笔",
+"简约留白","行草题韵","冰晶破裂","科幻光切","街区涂鸦","自然木刻","电竞动力"
+]
+
+// 排版特征
+let layouts=[
+"潦草手绘风格","行书艺术排版","几何分割布局","中心对称排列","自由错位排布","层次渐变结构","动态笔触排布","极简留白布局"
+]
+
+// 视觉效果
+let visuals=[
+"线条流畅且富有动感","毛笔笔触肌理明显","光影立体感强烈","渐变色彩丰富","霓虹边缘光效","金属质感与光泽","木刻纹理自然","复古颗粒感","科技感光切效果","泡泡糖彩色装饰"
+]
+
+// Toast提示
+function showToast(msg){
+  let t = document.getElementById("toast")
+  t.innerText=msg
+  t.classList.add("show")
+  setTimeout(()=>{t.classList.remove("show")},1800)
+}
+
+function generate(){
+  let text = document.getElementById("inputText").value.trim()
+  if(!text){alert("请输入文字内容");return;}
+  let en = text.replace(/[\u4e00-\u9fa5]/g,'').toUpperCase() || text.toUpperCase()
+  let container = document.getElementById("results")
+  container.innerHTML=""
+
+  for(let i=1;i<=20;i++){
+    let promptText = `"${text}"/"${en}"，${rand(styles)}风格文字设计，${rand(layouts)}，${rand(visuals)}，杰作`
+    
+    let card=document.createElement("div")
+    card.className="promptCard"
+    card.innerHTML=`
+      <div class="promptTitle">文字风格提示词 #${i}</div>
+      <div class="promptText">${promptText}</div>
+      <button class="copyBtn">复制提示词</button>
+    `
+    let btn=card.querySelector("button")
+    btn.onclick=function(){
+      navigator.clipboard.writeText(promptText)
+      btn.innerText="已复制"
+      btn.classList.add("copied")
+      showToast("提示词已复制")
+      setTimeout(()=>{
+        btn.innerText="复制提示词"
+        btn.classList.remove("copied")
+      },2000)
+    }
+    container.appendChild(card)
+  }
+}
+</script>
+</body>
+</html>
